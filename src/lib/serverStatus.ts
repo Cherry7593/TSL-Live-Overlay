@@ -5,8 +5,9 @@
 export type PublicServerStatus =
   | {
       online: true;
-      onlinePlayers: number;
-      maxPlayers: number;
+      /** 服务器没报告时为 null，画面显示 --，不伪造 0。 */
+      onlinePlayers: number | null;
+      maxPlayers: number | null;
       checkedAt: string;
     }
   | {

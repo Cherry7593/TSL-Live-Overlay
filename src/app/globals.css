@@ -14,7 +14,6 @@
   --color-ink: oklch(18.5% 0.005 265);
   --color-ink-default: oklch(23.2% 0.011 265);
   --color-muted: oklch(46% 0.012 265);
-  --color-faint: oklch(68% 0.01 265);
 
   --color-charcoal: oklch(20.5% 0.008 265);
   --color-inverted: oklch(96.8% 0.004 250);
@@ -115,6 +114,12 @@ body {
   .status-blink {
     animation: none;
     transition: none;
+  }
+
+  /* 不做淡出，旧公告保持可见，到点直接换成新公告。 */
+  .notice-leave {
+    opacity: 1;
+    transform: none;
   }
 
   .notice-progress {

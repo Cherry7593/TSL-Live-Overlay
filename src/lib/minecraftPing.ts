@@ -4,8 +4,9 @@ import { Socket } from "node:net";
 export type MinecraftServerPingResult = {
   address: string;
   online: true;
-  onlinePlayers: number;
-  maxPlayers: number;
+  /** 服务器响应里缺失时为 null，不当成 0 人。 */
+  onlinePlayers: number | null;
+  maxPlayers: number | null;
   latency: number;
   version?: string;
   motd?: string;
@@ -60,8 +61,8 @@ export async function pingMinecraftServer(
     return {
       address: target.address,
       online: true,
-      onlinePlayers: response.players?.online ?? 0,
-      maxPlayers: response.players?.max ?? 0,
+      onlinePlayers: response.players?.online ?? null,
+      maxPlayers: response.players?.max ?? null,
       latency: Date.now() - startedAt,
       version: response.version?.name,
       motd: flattenMotd(response.description),

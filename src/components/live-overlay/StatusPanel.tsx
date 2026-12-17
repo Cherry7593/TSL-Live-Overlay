@@ -52,7 +52,7 @@ export function StatusPanel() {
           <PlayerCount view={server} />
         </Metric>
         <Metric label="北京时间">
-          <span className={time ? undefined : "text-faint"}>{time ?? "--:--:--"}</span>
+          <span className={time ? undefined : "text-muted"}>{time ?? "--:--:--"}</span>
         </Metric>
       </div>
 
@@ -120,7 +120,7 @@ function PlayerCount({ view }: { view: ServerView }) {
   if (view.state !== "online") {
     return (
       <>
-        <span className="text-faint">--</span>
+        <span className="text-muted">--</span>
         <Divider>--</Divider>
       </>
     );
@@ -128,8 +128,10 @@ function PlayerCount({ view }: { view: ServerView }) {
 
   return (
     <>
-      <span>{view.onlinePlayers}</span>
-      <Divider>{view.maxPlayers > 0 ? view.maxPlayers : "--"}</Divider>
+      <span className={view.onlinePlayers === null ? "text-muted" : undefined}>
+        {view.onlinePlayers ?? "--"}
+      </span>
+      <Divider>{view.maxPlayers ?? "--"}</Divider>
     </>
   );
 }

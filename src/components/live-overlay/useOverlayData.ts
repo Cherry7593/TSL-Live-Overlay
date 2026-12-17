@@ -4,6 +4,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import type { PublicServerStatus } from "@/lib/serverStatus";
 
 const STATUS_POLL_MS = 15_000;
+/** 接口内部 SRV 1.2s + 套接字 5s，留足余量但必须短于轮询间隔。 */
+const STATUS_TIMEOUT_MS = 10_000;
 export const NOTICE_INTERVAL_MS = 6_000;
 /** 与 globals.css 中 .notice-leave 的过渡时长保持一致。 */
 const NOTICE_LEAVE_MS = 200;
@@ -11,20 +13,31 @@ const NOTICE_LEAVE_MS = 200;
 export type ServerView =
   | { state: "connecting" }
   | { state: "offline" }
-  | { state: "online"; onlinePlayers: number; maxPlayers: number };
+  | { state: "online"; onlinePlayers: number | null; maxPlayers: number | null };
 
-/** 每 15 秒拉一次状态；上一次请求结束后才排下一次，避免慢响应叠加。 */
+/**
+ * 每 15 秒拉一次状态：按本轮发起时间排下一轮，请求不重叠；
+ * 单次请求超过 10 秒即中止并算作「连接中」，挂起的请求不会让画面停在旧数据上。
+ */
 export function useServerStatus(): ServerView {
   const [view, setView] = useState<ServerView>({ state: "connecting" });
 
   useEffect(() => {
     let timer: number | undefined;
     let cancelled = false;
+    let inflight: AbortController | undefined;
 
     const poll = async () => {
+      const startedAt = Date.now();
+      const controller = new AbortController();
+      inflight = controller;
+      const timeout = window.setTimeout(() => controller.abort(), STATUS_TIMEOUT_MS);
       let next: ServerView;
       try {
-        const response = await fetch("/api/server-status", { cache: "no-store" });
+        const response = await fetch("/api/server-status", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const status = (await response.json()) as PublicServerStatus;
         next = status.online
@@ -37,16 +50,19 @@ export function useServerStatus(): ServerView {
       } catch {
         // 叠加层自己的接口没响应，说明不了服务器离线，只能算「连接中」。
         next = { state: "connecting" };
+      } finally {
+        window.clearTimeout(timeout);
       }
 
       if (cancelled) return;
       setView(next);
-      timer = window.setTimeout(poll, STATUS_POLL_MS);
+      timer = window.setTimeout(poll, Math.max(0, STATUS_POLL_MS - (Date.now() - startedAt)));
     };
 
     void poll();
     return () => {
       cancelled = true;
+      inflight?.abort();
       window.clearTimeout(timer);
     };
   }, []);

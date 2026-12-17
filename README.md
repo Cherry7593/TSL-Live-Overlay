@@ -51,6 +51,8 @@
 
 ## OBS 设置
 
+开播请用生产模式（`npm run build && npm run start`）；`npm run dev` 只用于本地调试，开发模式会在画面左下角显示 Next.js 开发指示器。
+
 在 OBS 中添加“浏览器”来源：
 
 - URL：`http://localhost:3000/live-overlay`
