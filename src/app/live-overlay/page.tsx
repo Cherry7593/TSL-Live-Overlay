@@ -1,14 +1,13 @@
-import { ServerStatusCard } from "@/components/live-overlay/ServerStatusCard";
-import { mockServerStatus } from "@/lib/mockOverlayData";
+import { StatusPanel } from "@/components/live-overlay/StatusPanel";
 
 export default function LiveOverlayPage() {
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-transparent text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_8%_8%,rgba(16,185,129,0.10),transparent_24%),linear-gradient(90deg,rgba(2,6,23,0.10),transparent_34%,transparent)]" />
-
-      <div className="absolute left-9 top-9">
-        <ServerStatusCard status={mockServerStatus} />
+    <main className="relative h-screen w-screen overflow-hidden bg-transparent">
+      <div className="absolute left-8 top-8">
+        <StatusPanel />
       </div>
+      {/* MiSans 授权协议要求网页嵌入时注明使用了 MiSans 字体；不在直播画面上显示。 */}
+      <p className="sr-only">字体使用 MiSans</p>
     </main>
   );
 }
